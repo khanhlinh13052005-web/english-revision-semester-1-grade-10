@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English 10 – 1st End-of-Term Online Practice Tests</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .blank-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 10px; border-radius: 9999px; font-weight: 600; font-size: 0.92em;
+      border: 1.5px dashed #0d9488; background: #f0fdfa; color: #0f766e;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .blank-pill.filled { border-style: solid; background: #ccfbf1; color: #115e59; }
+    .blank-pill.correct { border-style: solid; border-color: #16a34a; background: #dcfce7; color: #166534; }
+    .blank-pill.wrong { border-style: solid; border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
+
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl fade-in">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900"></h3>
+      <p id="modal-body" class="mt-2 text-sm text-slate-600 leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="modal-cancel" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Cancel</button>
+        <button id="modal-confirm" type="button" class="rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div id="home-view" class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <header class="rounded-3xl bg-gradient-to-br from-[#134E4A] via-[#0F766E] to-[#115E59] p-6 sm:p-10 text-white shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide uppercase">English 10 • Global Success • Semester 1</span>
+          <h1 class="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight">1st End-of-Term Online Practice Tests</h1>
+          <p class="mt-2 text-sm sm:text-base text-teal-100 max-w-2xl">4 complete 40-question practice exams covering Units 1–5 with live countdown timer, instant auto-grading, and detailed answer keys.</p>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/15 px-5 py-4 text-center min-w-[140px]">
+          <div id="home-completed-count" class="text-2xl font-extrabold">0 / 4</div>
+          <div class="text-xs text-teal-100 font-medium mt-0.5">Tests Completed</div>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-6 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="student-name" class="block text-xs font-semibold text-teal-100 mb-1">Student Name</label>
+          <input id="student-name" type="text" placeholder="Enter your full name..." class="w-full rounded-xl bg-white/95 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300" />
+        </div>
+        <div>
+          <label for="student-class" class="block text-xs font-semibold text-teal-100 mb-1">Class</label>
+          <input id="student-class" type="text" placeholder="e.g. 10/1" class="w-full rounded-xl bg-white/95 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300" />
+        </div>
+      </div>
+    </header>
+
+    <section class="mt-8">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-900">Choose a Practice Test</h2>
+        <span class="text-xs font-medium text-slate-500">40 Questions • 60 Minutes • 10.0 Scale</span>
+      </div>
+      <div id="test-cards" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <section class="mt-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Exam Structure & Revision Scope</h3>
+      <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-slate-600">
+        <div class="rounded-xl bg-slate-50 p-3.5">
+          <div class="font-semibold text-slate-800">Units 1–5 Topics</div>
+          <p class="mt-1 text-xs leading-relaxed">Family Life, Humans &amp; The Environment, Music, For A Better Community, Inventions.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3.5">
+          <div class="font-semibold text-slate-800">6 Core Grammar Points</div>
+          <p class="mt-1 text-xs leading-relaxed">Past Simple/Continuous &amp; Present Perfect, Passive Voice, Compound Sentences, Gerunds, To-inf/Bare-inf, Will vs. Be going to.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3.5">
+          <div class="font-semibold text-slate-800">4 Sections (10.0 pts)</div>
+          <p class="mt-1 text-xs leading-relaxed">Language MCQ (20), Gap-Filling (5), Reading Comprehension (5), Writing (10).</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- EXAM VIEW -->
+  <div id="exam-view" class="hidden min-h-screen flex flex-col">
+    <div class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="btn-back-home" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+            <span>←</span><span>Tests</span>
+          </button>
+          <div>
+            <h2 id="exam-title" class="text-base sm:text-lg font-extrabold text-teal-900 leading-tight">Practice Test 1</h2>
+            <div id="exam-student-tag" class="text-xs text-slate-500"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="timer-box" class="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-800">
+            <span id="timer-display" class="tabular-nums">60:00</span>
+            <button id="btn-toggle-timer" type="button" class="text-xs font-semibold text-teal-700 hover:underline">Pause</button>
+          </div>
+          <div class="hidden sm:inline-flex items-center rounded-xl bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800">
+            <span id="progress-text">0 / 40</span>
+          </div>
+          <button id="btn-toggle-palette" type="button" class="lg:hidden rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">Grid</button>
+          <button id="btn-submit-exam" type="button" class="rounded-xl bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-900 shadow-sm transition">Submit Test</button>
+          <button id="btn-retake-exam" type="button" class="hidden rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 shadow-sm transition">Retake</button>
+        </div>
+      </div>
+
+      <div class="h-1 bg-slate-100 w-full">
+        <div id="progress-bar" class="h-1 bg-teal-600 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto" id="part-tabs"></div>
+    </div>
+
+    <div id="result-banner" class="hidden max-w-6xl w-full mx-auto px-4 pt-6">
+      <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-md fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-20 rounded-2xl bg-teal-900 text-white flex flex-col items-center justify-center shadow">
+              <span id="score-value" class="text-2xl font-extrabold leading-none">0.0</span>
+              <span class="text-[11px] text-teal-200 mt-1">/ 10.0</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-xl font-extrabold text-slate-900">Test Completed!</h3>
+                <span id="result-badge" class="rounded-full px-2.5 py-0.5 text-xs font-bold"></span>
+              </div>
+              <p id="result-meta" class="mt-1 text-sm text-slate-600"></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-filter-all" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white">All Questions</button>
+            <button id="btn-filter-wrong" type="button" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Incorrect Only</button>
+            <button id="btn-copy-report" type="button" class="rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100">Copy Result</button>
+          </div>
+        </div>
+        <div id="part-breakdown" class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl w-full mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6 flex-1">
+      <main id="questions-container" class="flex-1 space-y-6 min-w-0"></main>
+
+      <aside id="palette-sidebar" class="hidden lg:block lg:w-64 shrink-0">
+        <div class="sticky top-36 rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Question Palette</h3>
+            <span id="palette-count" class="text-xs font-bold text-teal-700">0/40</span>
+          </div>
+          <div id="palette-grid" class="grid grid-cols-5 gap-1.5"></div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-teal-600 inline-block"></span>Answered</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200 inline-block"></span>Empty</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const TESTS = [{"id": 1, "title": "Practice Test 1", "subtitle": "Units 1–5 • Reading: Household Chores (Psychology Today) & Plastic Pollution (UNEP)", "units": ["Unit 1: Family Life", "Unit 2: Environment"], "durationMinutes": 60, "parts": {"I": {"title": "I. Language — Vocabulary & Grammar", "instruction": "Choose the best answer A, B, C, or D to each of the following questions. (5.0 pts)", "questions": [{"id": 1, "type": "mcq", "part": "I", "stem": "My older sister is very ________. She regularly donates part of her monthly allowance to the local orphanage.", "options": [{"label": "A", "text": "sociable"}, {"label": "B", "text": "generous"}, {"label": "C", "text": "critical"}, {"label": "D", "text": "serious"}], "answer": "B", "note": "generous (Unit 4 vocab)"}, {"id": 2, "type": "mcq", "part": "I", "stem": "________ the rubbish every evening after dinner is my brother's daily chore.", "options": [{"label": "A", "text": "Taking out"}, {"label": "B", "text": "Coming out"}, {"label": "C", "text": "Pulling out"}, {"label": "D", "text": "Bringing out"}], "answer": "A", "note": "Taking out the rubbish (Gerund subject + Unit 1)"}, {"id": 3, "type": "mcq", "part": "I", "stem": "Using refillable water bottles helps families cut ________ on single-use plastic waste.", "options": [{"label": "A", "text": "off"}, {"label": "B", "text": "down"}, {"label": "C", "text": "out"}, {"label": "D", "text": "away"}], "answer": "B", "note": "cut down on (Phrasal verb – Unit 2)"}, {"id": 4, "type": "mcq", "part": "I", "stem": "A new solar lighting system ________ in our schoolyard by the engineers last week.", "options": [{"label": "A", "text": "set up"}, {"label": "B", "text": "is set up"}, {"label": "C", "text": "was set up"}, {"label": "D", "text": "has set up"}], "answer": "C", "note": "was set up (Past simple passive)"}, {"id": 5, "type": "mcq", "part": "I", "stem": "Although Mr. Nam is the main ________ of the family, he still shares the cooking and cleaning with his wife.", "options": [{"label": "A", "text": "homemaker"}, {"label": "B", "text": "breadwinner"}, {"label": "C", "text": "manager"}, {"label": "D", "text": "supporter"}], "answer": "B", "note": "breadwinner (Unit 1 vocab)"}, {"id": 6, "type": "mcq", "part": "I", "stem": "Good table ________ show both politeness and respect for the people sharing a meal with you.", "options": [{"label": "A", "text": "manners"}, {"label": "B", "text": "customs"}, {"label": "C", "text": "services"}, {"label": "D", "text": "behaviours"}], "answer": "A", "note": "table manners (Collocation – Unit 1)"}, {"id": 7, "type": "mcq", "part": "I", "stem": "Spending quality time together at weekends helps ________ our family bonds.", "options": [{"label": "A", "text": "damage"}, {"label": "B", "text": "reduce"}, {"label": "C", "text": "strengthen"}, {"label": "D", "text": "decrease"}], "answer": "C", "note": "strengthen family bonds (Collocation – Unit 1)"}, {"id": 8, "type": "mcq", "part": "I", "stem": "Right now, the main auditorium ________ for tonight's charity concert.", "options": [{"label": "A", "text": "decorates"}, {"label": "B", "text": "is decorated"}, {"label": "C", "text": "was decorated"}, {"label": "D", "text": "is being decorated"}], "answer": "D", "note": "is being decorated (Present continuous passive)"}, {"id": 9, "type": "mcq", "part": "I", "stem": "\"Look at those dark clouds! It ________ soon.\" — \"Let's hurry inside.\"", "options": [{"label": "A", "text": "will rain"}, {"label": "B", "text": "is going to rain"}, {"label": "C", "text": "rains"}, {"label": "D", "text": "rained"}], "answer": "B", "note": "is going to rain (Prediction with present evidence)"}, {"id": 10, "type": "mcq", "part": "I", "stem": "\"Don't worry about the presentation. I'm sure you ________ a great job!\"", "options": [{"label": "A", "text": "will do"}, {"label": "B", "text": "are going to do"}, {"label": "C", "text": "did"}, {"label": "D", "text": "are doing"}], "answer": "A", "note": "will do (Prediction with I'm sure)"}, {"id": 11, "type": "mcq", "part": "I", "stem": "While Linh ________ for the bus to school, she saw her primary school teacher across the street.", "options": [{"label": "A", "text": "waits"}, {"label": "B", "text": "waited"}, {"label": "C", "text": "was waiting"}, {"label": "D", "text": "has waited"}], "answer": "C", "note": "was waiting (Past continuous with While)"}, {"id": 12, "type": "mcq", "part": "I", "stem": "The volunteer club launched its online campaign last month, and since then, it ________ over 50 million VND.", "options": [{"label": "A", "text": "raised"}, {"label": "B", "text": "raises"}, {"label": "C", "text": "has raised"}, {"label": "D", "text": "was raising"}], "answer": "C", "note": "has raised (Present perfect with since then)"}, {"id": 13, "type": "mcq", "part": "I", "stem": "My parents never let me ________ out after 9:30 p.m. on weekdays.", "options": [{"label": "A", "text": "stay"}, {"label": "B", "text": "to stay"}, {"label": "C", "text": "staying"}, {"label": "D", "text": "stayed"}], "answer": "A", "note": "let sb + V0 (Bare infinitive)"}, {"id": 14, "type": "mcq", "part": "I", "stem": "The students finished ________ up the local beach before midday.", "options": [{"label": "A", "text": "clean"}, {"label": "B", "text": "to clean"}, {"label": "C", "text": "cleaning"}, {"label": "D", "text": "cleaned"}], "answer": "C", "note": "finish + V-ing (Gerund)"}, {"id": 15, "type": "mcq", "part": "I", "stem": "Because Minh wanted to improve his English, he decided ________ the school debate club.", "options": [{"label": "A", "text": "join"}, {"label": "B", "text": "joining"}, {"label": "C", "text": "joined"}, {"label": "D", "text": "to join"}], "answer": "D", "note": "decide + to-V (To-infinitive)"}, {"id": 16, "type": "mcq", "part": "I", "stem": "The young pianist is only fourteen years old, ________ she has already won two national music awards.", "options": [{"label": "A", "text": "so"}, {"label": "B", "text": "but"}, {"label": "C", "text": "or"}, {"label": "D", "text": "for"}], "answer": "B", "note": "but (Compound sentence – contrast)"}, {"id": 17, "type": "mcq", "part": "I", "stem": "Remember to turn off all electrical appliances when they are not ________ use.", "options": [{"label": "A", "text": "on"}, {"label": "B", "text": "at"}, {"label": "C", "text": "in"}, {"label": "D", "text": "by"}], "answer": "C", "note": "in use (Prepositional phrase – Unit 2)"}, {"id": 18, "type": "mcq", "part": "I", "stem": "This charity organisation provides disadvantaged students ________ free textbooks and notebooks every autumn.", "options": [{"label": "A", "text": "for"}, {"label": "B", "text": "with"}, {"label": "C", "text": "to"}, {"label": "D", "text": "of"}], "answer": "B", "note": "provide sb with sth (Preposition – Unit 4)"}, {"id": 19, "type": "mcq", "part": "I", "stem": "When you help others in need, you will find your life much more ________.", "options": [{"label": "A", "text": "meaningless"}, {"label": "B", "text": "hopeless"}, {"label": "C", "text": "harmful"}, {"label": "D", "text": "meaningful"}], "answer": "D", "note": "meaningful (Unit 4 vocab)"}, {"id": 20, "type": "mcq", "part": "I", "stem": "More and more teenagers are ________ a green lifestyle by cycling to school and bringing reusable bags.", "options": [{"label": "A", "text": "adopting"}, {"label": "B", "text": "raising"}, {"label": "C", "text": "objecting"}, {"label": "D", "text": "sorting"}], "answer": "A", "note": "adopt a green lifestyle (Collocation – Unit 2)"}]}, "II": {"title": "II. Reading — Gap-Filling", "instruction": "Read the following passage and choose the best answer A, B, C, or D for each numbered blank. (1.25 pts)", "passageTitle": "WHY HOUSEHOLD CHORES ARE GOOD FOR CHILDREN", "paragraphs": ["Putting away dishes, folding towels, or feeding a family pet may seem like small tasks, yet research shows that doing regular household chores brings lasting benefits for children. Studies confirm that kids who help out around the house develop stronger independence, better academic performance, and greater life **(21)** ________.", "In one study, young people who completed regular chores were better prepared to manage their own health and communicated more effectively **(22)** ________ adults than those who did not do chores. Child development experts suggest that parents should start early—even toddlers aged two or three can put away their toys—and follow a consistent **(23)** ________ so children know what to expect.", "**(24)** ________, parents should not expect perfection when children first learn a task. Instead of criticising small mistakes, offering praise and clear directions helps kids feel proud of their effort. Giving specific instructions, such as asking them **(25)** ________ up their dirty laundry, makes household chores both manageable and rewarding."], "source": {"label": "Adapted from Psychology Today, \"Research Confirms That Chores Are Good for Kids\"", "url": "https://www.psychologytoday.com/us/blog/evidence-based-living/202503/research-confirms-that-chores-are-good-for-kids"}, "questions": [{"id": 21, "type": "gapfill", "part": "II", "stem": "Blank (21)", "options": [{"label": "A", "text": "satisfy"}, {"label": "B", "text": "satisfied"}, {"label": "C", "text": "satisfaction"}, {"label": "D", "text": "satisfactory"}], "answer": "C", "note": "satisfaction"}, {"id": 22, "type": "gapfill", "part": "II", "stem": "Blank (22)", "options": [{"label": "A", "text": "with"}, {"label": "B", "text": "on"}, {"label": "C", "text": "at"}, {"label": "D", "text": "for"}], "answer": "A", "note": "with"}, {"id": 23, "type": "gapfill", "part": "II", "stem": "Blank (23)", "options": [{"label": "A", "text": "appliance"}, {"label": "B", "text": "routine"}, {"label": "C", "text": "footprint"}, {"label": "D", "text": "invention"}], "answer": "B", "note": "routine"}, {"id": 24, "type": "gapfill", "part": "II", "stem": "Blank (24)", "options": [{"label": "A", "text": "Therefore"}, {"label": "B", "text": "Because"}, {"label": "C", "text": "However"}, {"label": "D", "text": "Although"}], "answer": "C", "note": "However"}, {"id": 25, "type": "gapfill", "part": "II", "stem": "Blank (25)", "options": [{"label": "A", "text": "pick"}, {"label": "B", "text": "picking"}, {"label": "C", "text": "picked"}, {"label": "D", "text": "to pick"}], "answer": "D", "note": "to pick"}]}, "III": {"title": "III. Reading — Comprehension", "instruction": "Read the following passage and choose the best answer A, B, C, or D to each question. (1.25 pts)", "passageTitle": "TACKLING SINGLE-USE PLASTIC POLLUTION", "paragraphs": ["Since the 1950s, the global production of plastic has grown faster than that of almost any other material. Unfortunately, much of the plastic produced today is designed to be thrown away after being used only once. As a result, plastic packaging accounts for roughly half of all plastic waste in the world, and between one and five trillion plastic bags are consumed globally every year.", "This massive waste causes severe environmental and economic harm. Studies estimate that plastic pollution causes at least $13 billion in damage to marine ecosystems each year, harming sea animals and polluting coastlines. Because conventional plastic takes hundreds of years to break down, mismanaged plastic bags and bottles remain in the environment for generations.", "Governments worldwide are taking stronger steps to address this crisis. More than 60 countries have already introduced bans or taxes on single-use plastic bags. In many regions, **these policies** have successfully changed consumer habits and reduced the demand for disposable plastic.", "However, experts at the United Nations Environment Programme emphasise that bans alone are not enough. To solve the problem at its root, governments must improve waste management, promote reusable and biodegradable alternatives, and raise public awareness. When consumers, businesses, and policymakers work together, we can build a cleaner and more sustainable planet."], "source": {"label": "Adapted from UN Environment Programme (UNEP), \"Single-Use Plastics: A Roadmap for Sustainability\"", "url": "https://leap.unep.org/sites/default/files/documents/2020-07/singleUsePlastic_sustainability.pdf"}, "questions": [{"id": 26, "type": "reading", "part": "III", "stem": "What is the passage mainly about?", "options": [{"label": "A", "text": "How plastic was first invented in the 1950s"}, {"label": "B", "text": "The problem of single-use plastic waste and ways to reduce it"}, {"label": "C", "text": "Why marine animals prefer living near coastlines"}, {"label": "D", "text": "How to manufacture cheaper plastic packaging"}], "answer": "B", "note": ""}, {"id": 27, "type": "reading", "part": "III", "stem": "According to paragraph 1, approximately what share of global plastic waste comes from plastic packaging?", "options": [{"label": "A", "text": "About one quarter"}, {"label": "B", "text": "About one-third"}, {"label": "C", "text": "About half"}, {"label": "D", "text": "Nearly 80%"}], "answer": "C", "note": ""}, {"id": 28, "type": "reading", "part": "III", "stem": "The phrase **\"these policies\"** in paragraph 3 refers to ________.", "options": [{"label": "A", "text": "marine ecosystems"}, {"label": "B", "text": "plastic bottles"}, {"label": "C", "text": "bans or taxes on single-use plastic bags"}, {"label": "D", "text": "biodegradable alternatives"}], "answer": "C", "note": ""}, {"id": 29, "type": "reading", "part": "III", "stem": "According to paragraph 4, what else is needed besides banning plastic bags?", "options": [{"label": "A", "text": "Producing more disposable bottles"}, {"label": "B", "text": "Closing all recycling centres"}, {"label": "C", "text": "Improving waste management, promoting alternatives, and raising awareness"}, {"label": "D", "text": "Allowing factories to burn plastic waste openly"}], "answer": "C", "note": ""}, {"id": 30, "type": "reading", "part": "III", "stem": "Which of the following is **NOT true** according to the passage?", "options": [{"label": "A", "text": "Between one and five trillion plastic bags are used globally each year."}, {"label": "B", "text": "Plastic pollution causes at least $13 billion in damage to marine ecosystems annually."}, {"label": "C", "text": "Over 60 countries have introduced bans or levies on single-use plastics."}, {"label": "D", "text": "Conventional plastic breaks down completely within a few months."}], "answer": "D", "note": ""}]}, "IV": {"title": "IV. Writing", "instruction": "A. Rewrite the sentences without changing their meaning (Q31–36). B. Build complete sentences from the given cues (Q37–40). (2.5 pts)", "questions": [{"id": 31, "type": "rewrite", "part": "IV", "stem": "Our school organised a green clean-up day last Sunday.", "starter": "A green clean-up day", "answer": "A green clean-up day was organised by our school last Sunday.", "accepted": ["A green clean-up day was organised by our school last Sunday."]}, {"id": 32, "type": "rewrite", "part": "IV", "stem": "Her parents didn't allow her to stay up late watching TV.", "starter": "Her parents didn't let", "answer": "Her parents didn't let her stay up late watching TV.", "accepted": ["Her parents didn't let her stay up late watching TV."]}, {"id": 33, "type": "rewrite", "part": "IV", "stem": "We started learning English five years ago.", "starter": "We have", "answer": "We have learned English for five years.", "accepted": ["We have learned English for five years.", "We have learnt English for five years."]}, {"id": 34, "type": "rewrite", "part": "IV", "stem": "Although the concert tickets were expensive, we decided to buy them. *(Use \"but\")*", "starter": "", "answer": "The concert tickets were expensive, but we decided to buy them.", "accepted": ["The concert tickets were expensive, but we decided to buy them."]}, {"id": 35, "type": "rewrite", "part": "IV", "stem": "I can't wait to join the school volunteer trip this summer.", "starter": "I am looking", "answer": "I am looking forward to joining the school volunteer trip this summer.", "accepted": ["I am looking forward to joining the school volunteer trip this summer."]}, {"id": 36, "type": "rewrite", "part": "IV", "stem": "During our walk to the park, it started to rain heavily.", "starter": "While we", "answer": "While we were walking to the park, it started to rain heavily.", "accepted": ["While we were walking to the park, it started to rain heavily."]}, {"id": 37, "type": "build", "part": "IV", "stem": "Do / housework / be / good way / children / show / gratitude / their parents.", "starter": "", "answer": "Doing housework is a good way for children to show their gratitude to their parents.", "accepted": ["Doing housework is a good way for children to show their gratitude to their parents."]}, {"id": 38, "type": "build", "part": "IV", "stem": "You / should / cut down / electricity usage / reduce / your carbon footprint.", "starter": "", "answer": "You should cut down on your electricity usage to reduce your carbon footprint.", "accepted": ["You should cut down on your electricity usage to reduce your carbon footprint."]}, {"id": 39, "type": "build", "part": "IV", "stem": "The teacher / make / students / stay / after school / finish / group project / yesterday.", "starter": "", "answer": "The teacher made the students stay after school to finish the group project yesterday.", "accepted": ["The teacher made the students stay after school to finish the group project yesterday."]}, {"id": 40, "type": "build", "part": "IV", "stem": "Our club / sell / handmade items / raise money / local orphanage / since last month.", "starter": "", "answer": "Our club has sold handmade items to raise money for the local orphanage since last month.", "accepted": ["Our club has sold handmade items to raise money for the local orphanage since last month."]}]}}}, {"id": 2, "title": "Practice Test 2", "subtitle": "Units 1–5 • Reading: Music & Brain (Harvard Health) & Volunteering (Mayo Clinic)", "units": ["Unit 3: Music", "Unit 4: Better Community"], "durationMinutes": 60, "parts": {"I": {"title": "I. Language — Vocabulary & Grammar", "instruction": "Choose the best answer A, B, C, or D to each of the following questions. (5.0 pts)", "questions": [{"id": 1, "type": "mcq", "part": "I", "stem": "After coming home from the football match, Nam had to ________ the laundry right away because his shirt was muddy.", "options": [{"label": "A", "text": "make"}, {"label": "B", "text": "do"}, {"label": "C", "text": "take"}, {"label": "D", "text": "form"}], "answer": "B", "note": "do the laundry (Collocation – Unit 1)"}, {"id": 2, "type": "mcq", "part": "I", "stem": "Modern household ________ such as dishwashers and robot vacuum cleaners save families a lot of time.", "options": [{"label": "A", "text": "appliances"}, {"label": "B", "text": "sensors"}, {"label": "C", "text": "materials"}, {"label": "D", "text": "shadows"}], "answer": "A", "note": "household appliances (Unit 2 vocab)"}, {"id": 3, "type": "mcq", "part": "I", "stem": "She was invited to be a ________ on a popular national TV music competition.", "options": [{"label": "A", "text": "referee"}, {"label": "B", "text": "resident"}, {"label": "C", "text": "judge"}, {"label": "D", "text": "homemaker"}], "answer": "C", "note": "judge (Unit 3 vocab)"}, {"id": 4, "type": "mcq", "part": "I", "stem": "Each ________ in the singing contest performed a unique traditional song.", "options": [{"label": "A", "text": "competition"}, {"label": "B", "text": "contest"}, {"label": "C", "text": "participant"}, {"label": "D", "text": "audience"}], "answer": "C", "note": "participant (Unit 3 vocab)"}, {"id": 5, "type": "mcq", "part": "I", "stem": "The winner of the charity talent show will receive a ________ prize of ten million VND.", "options": [{"label": "A", "text": "cash"}, {"label": "B", "text": "card"}, {"label": "C", "text": "virtual"}, {"label": "D", "text": "money"}], "answer": "A", "note": "cash prize (Collocation – Unit 3)"}, {"id": 6, "type": "mcq", "part": "I", "stem": "Last weekend, the annual Youth Music Festival ________ at the central park.", "options": [{"label": "A", "text": "set up"}, {"label": "B", "text": "took place"}, {"label": "C", "text": "turned up"}, {"label": "D", "text": "broke down"}], "answer": "B", "note": "took place (Phrasal verb – Unit 3/4)"}, {"id": 7, "type": "mcq", "part": "I", "stem": "Heavy rain prevented the volunteer group ________ visiting the mountainous village yesterday.", "options": [{"label": "A", "text": "in"}, {"label": "B", "text": "of"}, {"label": "C", "text": "into"}, {"label": "D", "text": "from"}], "answer": "D", "note": "prevent sb from + V-ing (Preposition)"}, {"id": 8, "type": "mcq", "part": "I", "stem": "I am writing to apply ________ the position of an event volunteer at your community centre.", "options": [{"label": "A", "text": "for"}, {"label": "B", "text": "to"}, {"label": "C", "text": "at"}, {"label": "D", "text": "about"}], "answer": "A", "note": "apply for (Preposition – Unit 4)"}, {"id": 9, "type": "mcq", "part": "I", "stem": "We were all ________ by the young inventor's clever water-filtering device.", "options": [{"label": "A", "text": "amazing"}, {"label": "B", "text": "amazed"}, {"label": "C", "text": "amaze"}, {"label": "D", "text": "amazement"}], "answer": "B", "note": "amazed (-ed adjective for feelings)"}, {"id": 10, "type": "mcq", "part": "I", "stem": "Everyone should use water and electricity ________ to protect our environment.", "options": [{"label": "A", "text": "responsible"}, {"label": "B", "text": "responsibility"}, {"label": "C", "text": "responsibly"}, {"label": "D", "text": "irresponsible"}], "answer": "C", "note": "responsibly (Adverb modifying use)"}, {"id": 11, "type": "mcq", "part": "I", "stem": "My mother usually ________ for groceries on Saturday mornings, but today she is staying home to rest.", "options": [{"label": "A", "text": "shop"}, {"label": "B", "text": "shops"}, {"label": "C", "text": "is shopping"}, {"label": "D", "text": "shopped"}], "answer": "B", "note": "shops (Present simple for routine)"}, {"id": 12, "type": "mcq", "part": "I", "stem": "\"What is all this green paint for?\" — \"I ________ my bedroom walls this weekend.\"", "options": [{"label": "A", "text": "will paint"}, {"label": "B", "text": "paint"}, {"label": "C", "text": "am going to paint"}, {"label": "D", "text": "painted"}], "answer": "C", "note": "am going to paint (Prior plan/intention)"}, {"id": 13, "type": "mcq", "part": "I", "stem": "\"Help! This box is slipping!\" — \"Hold on, I ________ you carry it.\"", "options": [{"label": "A", "text": "will help"}, {"label": "B", "text": "am going to help"}, {"label": "C", "text": "helped"}, {"label": "D", "text": "was helping"}], "answer": "A", "note": "will help (On-the-spot offer/decision)"}, {"id": 14, "type": "mcq", "part": "I", "stem": "Listen! Someone ________ the guitar beautifully in the music room.", "options": [{"label": "A", "text": "plays"}, {"label": "B", "text": "played"}, {"label": "C", "text": "is playing"}, {"label": "D", "text": "has played"}], "answer": "C", "note": "is playing (Present continuous with Listen!)"}, {"id": 15, "type": "mcq", "part": "I", "stem": "This house ________ our family home ever since my grandfather built it forty years ago.", "options": [{"label": "A", "text": "was"}, {"label": "B", "text": "is"}, {"label": "C", "text": "has been"}, {"label": "D", "text": "had been"}], "answer": "C", "note": "has been (Present perfect with ever since)"}, {"id": 16, "type": "mcq", "part": "I", "stem": "Recycled plastic bottles ________ into useful bags and fabrics in this factory.", "options": [{"label": "A", "text": "make"}, {"label": "B", "text": "are made"}, {"label": "C", "text": "made"}, {"label": "D", "text": "are making"}], "answer": "B", "note": "are made (Present simple passive)"}, {"id": 17, "type": "mcq", "part": "I", "stem": "The singer felt nervous before going on stage, ________ she took several deep breaths to calm down.", "options": [{"label": "A", "text": "so"}, {"label": "B", "text": "but"}, {"label": "C", "text": "or"}, {"label": "D", "text": "because"}], "answer": "A", "note": "so (Compound sentence – result)"}, {"id": 18, "type": "mcq", "part": "I", "stem": "I wish our neighbours would stop ________ so much noise late at night.", "options": [{"label": "A", "text": "make"}, {"label": "B", "text": "to make"}, {"label": "C", "text": "making"}, {"label": "D", "text": "made"}], "answer": "C", "note": "stop + V-ing (Gerund)"}, {"id": 19, "type": "mcq", "part": "I", "stem": "John's hilarious stories always make everyone in the room ________.", "options": [{"label": "A", "text": "laugh"}, {"label": "B", "text": "to laugh"}, {"label": "C", "text": "laughing"}, {"label": "D", "text": "laughed"}], "answer": "A", "note": "make sb + V0 (Bare infinitive)"}, {"id": 20, "type": "mcq", "part": "I", "stem": "Local businesses have agreed ________ fifty laptops to rural high schools.", "options": [{"label": "A", "text": "donating"}, {"label": "B", "text": "donate"}, {"label": "C", "text": "to donate"}, {"label": "D", "text": "donated"}], "answer": "C", "note": "agree + to-V (To-infinitive)"}]}, "II": {"title": "II. Reading — Gap-Filling", "instruction": "Read the following passage and choose the best answer A, B, C, or D for each numbered blank. (1.25 pts)", "passageTitle": "WHY MUSIC IS GOOD FOR THE BRAIN", "paragraphs": ["Have you ever wondered why a favourite song can instantly lift your mood or bring back vivid memories? Cognitive neuroscientists explain that listening to music activates some of the broadest and most diverse networks in the human **(21)** ________.", "Music does far more than simply stimulate our hearing centres. When we listen to an emotional melody, brain regions linked to emotion, memory, and even physical movement work **(22)** ________. In fact, activating the motor system is what allows us to sense a song's beat even before we start tapping our feet.", "Just like muscles, brain pathways follow a simple rule: they grow stronger when they are used regularly **(23)** ________ weaken when ignored. **(24)** ________ music engages so many regions at once, it helps keep important mental networks active and healthy. Experts note that regularly enjoying music can promote well-being, enhance learning, and **(25)** ________ our overall quality of life."], "source": {"label": "Adapted from Harvard Health Publishing, \"Why is music good for the brain?\"", "url": "https://www.harvardhealth.org/blog/why-is-music-good-for-the-brain-2020100721062"}, "questions": [{"id": 21, "type": "gapfill", "part": "II", "stem": "Blank (21)", "options": [{"label": "A", "text": "brain"}, {"label": "B", "text": "footprint"}, {"label": "C", "text": "stage"}, {"label": "D", "text": "chore"}], "answer": "A", "note": "brain"}, {"id": 22, "type": "gapfill", "part": "II", "stem": "Blank (22)", "options": [{"label": "A", "text": "together"}, {"label": "B", "text": "apart"}, {"label": "C", "text": "away"}, {"label": "D", "text": "off"}], "answer": "A", "note": "together"}, {"id": 23, "type": "gapfill", "part": "II", "stem": "Blank (23)", "options": [{"label": "A", "text": "so"}, {"label": "B", "text": "and"}, {"label": "C", "text": "or"}, {"label": "D", "text": "because"}], "answer": "B", "note": "and"}, {"id": 24, "type": "gapfill", "part": "II", "stem": "Blank (24)", "options": [{"label": "A", "text": "Although"}, {"label": "B", "text": "Despite"}, {"label": "C", "text": "Because"}, {"label": "D", "text": "However"}], "answer": "C", "note": "Because"}, {"id": 25, "type": "gapfill", "part": "II", "stem": "Blank (25)", "options": [{"label": "A", "text": "improve"}, {"label": "B", "text": "improving"}, {"label": "C", "text": "improved"}, {"label": "D", "text": "improvement"}], "answer": "A", "note": "improve"}]}, "III": {"title": "III. Reading — Comprehension", "instruction": "Read the following passage and choose the best answer A, B, C, or D to each question. (1.25 pts)", "passageTitle": "HOW VOLUNTEERING BENEFITS YOUR HEALTH AND COMMUNITY", "paragraphs": ["You do not need to be wealthy or famous to make a real difference in your community. Volunteering—whether helping at a local charity, supporting a hospital, or joining a neighbourhood clean-up—not only helps people in need but also offers remarkable health benefits for volunteers themselves.", "First, volunteering improves both physical and mental health. Staying active while serving others keeps the body moving and the mind engaged. Research shows that volunteering reduces stress and boosts positive feelings by releasing dopamine in the brain. Volunteers also report lower rates of anxiety and depression, as well as a deeper sense of meaning and appreciation.", "Second, volunteer work provides a strong sense of purpose and teaches valuable life skills. Whether greeting hospital visitors, organising community events, or crafting warm hats and blankets for patients, volunteers gain confidence and higher life satisfaction when **they** contribute their time and talents to meaningful causes.", "Finally, volunteering nurtures friendships and strengthens social connections. Working side by side with people from diverse backgrounds expands a volunteer's support network and builds communication skills. Across every town and city, schools, hospitals, and non-profit groups welcome volunteers ready to share their energy for a better community."], "source": {"label": "Adapted from Mayo Clinic Health System, \"Helping people, changing lives: 3 health benefits of volunteering\"", "url": "https://www.mayoclinichealthsystem.org/hometown-health/speaking-of-health/3-health-benefits-of-volunteering"}, "questions": [{"id": 26, "type": "reading", "part": "III", "stem": "What is the best title for the passage?", "options": [{"label": "A", "text": "How to Raise Money for Local Hospitals"}, {"label": "B", "text": "The Community and Health Benefits of Volunteering"}, {"label": "C", "text": "Why Young People Avoid Community Service"}, {"label": "D", "text": "The History of Non-Profit Organisations"}], "answer": "B", "note": ""}, {"id": 27, "type": "reading", "part": "III", "stem": "According to paragraph 2, how does volunteering reduce stress?", "options": [{"label": "A", "text": "By paying volunteers a high salary"}, {"label": "B", "text": "By releasing dopamine and creating a sense of meaning"}, {"label": "C", "text": "By allowing people to stay at home all day"}, {"label": "D", "text": "By replacing the need for medical check-ups"}], "answer": "B", "note": ""}, {"id": 28, "type": "reading", "part": "III", "stem": "The word **\"they\"** in paragraph 3 refers to ________.", "options": [{"label": "A", "text": "patients"}, {"label": "B", "text": "blankets"}, {"label": "C", "text": "volunteers"}, {"label": "D", "text": "talents"}], "answer": "C", "note": ""}, {"id": 29, "type": "reading", "part": "III", "stem": "According to paragraph 4, what is one social benefit of volunteering?", "options": [{"label": "A", "text": "It helps people avoid working with diverse groups."}, {"label": "B", "text": "It expands social networks and improves communication skills."}, {"label": "C", "text": "It guarantees admission to top universities."}, {"label": "D", "text": "It eliminates the need for local schools."}], "answer": "B", "note": ""}, {"id": 30, "type": "reading", "part": "III", "stem": "Which of the following is **NOT true** according to the passage?", "options": [{"label": "A", "text": "You must be wealthy or famous to create positive change in your community."}, {"label": "B", "text": "Volunteers often experience lower rates of anxiety and depression."}, {"label": "C", "text": "Volunteering can help people build self-confidence and life satisfaction."}, {"label": "D", "text": "Schools, hospitals, and non-profits offer many ways to volunteer."}], "answer": "A", "note": ""}]}, "IV": {"title": "IV. Writing", "instruction": "A. Rewrite the sentences without changing their meaning (Q31–36). B. Build complete sentences from the given cues (Q37–40). (2.5 pts)", "questions": [{"id": 31, "type": "rewrite", "part": "IV", "stem": "Governments should preserve all traditional forms of music.", "starter": "All traditional forms of music", "answer": "All traditional forms of music should be preserved by governments.", "accepted": ["All traditional forms of music should be preserved by governments."]}, {"id": 32, "type": "rewrite", "part": "IV", "stem": "The last time I met Minh was at his 15th birthday party.", "starter": "I haven't", "answer": "I haven't met Minh since his 15th birthday party.", "accepted": ["I haven't met Minh since his 15th birthday party."]}, {"id": 33, "type": "rewrite", "part": "IV", "stem": "Can you please help me carry these bags of groceries?", "starter": "Would you mind", "answer": "Would you mind helping me carry these bags of groceries?", "accepted": ["Would you mind helping me carry these bags of groceries?"]}, {"id": 34, "type": "rewrite", "part": "IV", "stem": "My sister doesn't like playing video games very much.", "starter": "My sister is not keen", "answer": "My sister is not keen on playing video games.", "accepted": ["My sister is not keen on playing video games."]}, {"id": 35, "type": "rewrite", "part": "IV", "stem": "The science teacher made us clean all the laboratory equipment.", "starter": "We were", "answer": "We were made to clean all the laboratory equipment by the science teacher.", "accepted": ["We were made to clean all the laboratory equipment by the science teacher."]}, {"id": 36, "type": "rewrite", "part": "IV", "stem": "The music was very loud, so we decided to move to a quieter room. *(Use \"because\")*", "starter": "", "answer": "We decided to move to a quieter room because the music was very loud.", "accepted": ["We decided to move to a quieter room because the music was very loud."]}, {"id": 37, "type": "build", "part": "IV", "stem": "While / Hoa / work / as / volunteer / the countryside, / she / meet / old friend.", "starter": "", "answer": "While Hoa was working as a volunteer in the countryside, she met an old friend.", "accepted": ["While Hoa was working as a volunteer in the countryside, she met an old friend."]}, {"id": 38, "type": "build", "part": "IV", "stem": "Volunteer / help / students / gain / life experience / and / develop / social skills.", "starter": "", "answer": "Volunteering helps students gain life experience and develop social skills.", "accepted": ["Volunteering helps students gain life experience and develop social skills."]}, {"id": 39, "type": "build", "part": "IV", "stem": "He / start / play / guitar / three years ago, / and since then, / he / make / great progress.", "starter": "", "answer": "He started playing the guitar three years ago, and since then, he has made great progress.", "accepted": ["He started playing the guitar three years ago, and since then, he has made great progress."]}, {"id": 40, "type": "build", "part": "IV", "stem": "Use / modern electronic devices / become / essential / many young people's lives.", "starter": "", "answer": "Using modern electronic devices has become essential in many young people's lives.", "accepted": ["Using modern electronic devices has become essential in many young people's lives."]}]}}}, {"id": 3, "title": "Practice Test 3", "subtitle": "Units 1–5 • Reading: 3D Printing (Tech Camp) & Family Dinners (ACPeds)", "units": ["Unit 5: Inventions", "Unit 1: Family Life"], "durationMinutes": 60, "parts": {"I": {"title": "I. Language — Vocabulary & Grammar", "instruction": "Choose the best answer A, B, C, or D to each of the following questions. (5.0 pts)", "questions": [{"id": 1, "type": "mcq", "part": "I", "stem": "Planting more trees along city streets brings cool ________ and fresher air during summer.", "options": [{"label": "A", "text": "shadow"}, {"label": "B", "text": "shade"}, {"label": "C", "text": "shelter"}, {"label": "D", "text": "litter"}], "answer": "B", "note": "shade (Unit 2 vocab)"}, {"id": 2, "type": "mcq", "part": "I", "stem": "*Chau van* singing is an ancient Vietnamese ________ art combining music, singing, and dancing.", "options": [{"label": "A", "text": "performance"}, {"label": "B", "text": "history"}, {"label": "C", "text": "culture"}, {"label": "D", "text": "talent"}], "answer": "A", "note": "performance art (Unit 3 vocab)"}, {"id": 3, "type": "mcq", "part": "I", "stem": "Small daily choices—like turning off unused lights—can noticeably reduce your ________.", "options": [{"label": "A", "text": "footsteps"}, {"label": "B", "text": "issues"}, {"label": "C", "text": "carbon footprint"}, {"label": "D", "text": "trouble"}], "answer": "C", "note": "carbon footprint (Unit 2 vocab)"}, {"id": 4, "type": "mcq", "part": "I", "stem": "Don't throw away your old household items; ________ them into paper, glass, and plastic for recycling.", "options": [{"label": "A", "text": "fix"}, {"label": "B", "text": "sort"}, {"label": "C", "text": "combine"}, {"label": "D", "text": "produce"}], "answer": "B", "note": "sort (Unit 2 vocab)"}, {"id": 5, "type": "mcq", "part": "I", "stem": "Doing household chores teaches children ________ toward their parents' daily hard work.", "options": [{"label": "A", "text": "gratitude"}, {"label": "B", "text": "determination"}, {"label": "C", "text": "confidence"}, {"label": "D", "text": "talent"}], "answer": "A", "note": "gratitude (Unit 1 vocab)"}, {"id": 6, "type": "mcq", "part": "I", "stem": "Because Ann injured her wrist last month, her brother now does all the heavy ________ at home.", "options": [{"label": "A", "text": "garbage"}, {"label": "B", "text": "homework"}, {"label": "C", "text": "lifting"}, {"label": "D", "text": "laundry"}], "answer": "C", "note": "heavy lifting (Collocation – Unit 1)"}, {"id": 7, "type": "mcq", "part": "I", "stem": "Plastic bottles can take hundreds of years to ________ into tiny pieces in the soil.", "options": [{"label": "A", "text": "pass on"}, {"label": "B", "text": "cheer up"}, {"label": "C", "text": "carry out"}, {"label": "D", "text": "break down"}], "answer": "D", "note": "break down (Phrasal verb – Unit 2)"}, {"id": 8, "type": "mcq", "part": "I", "stem": "My best friend was extremely ________ when my father was in hospital; she visited us every afternoon.", "options": [{"label": "A", "text": "supportive"}, {"label": "B", "text": "truthful"}, {"label": "C", "text": "hopeless"}, {"label": "D", "text": "critical"}], "answer": "A", "note": "supportive (Unit 1 vocab)"}, {"id": 9, "type": "mcq", "part": "I", "stem": "Judges travel across the country ________ search of talented young singers for the television show.", "options": [{"label": "A", "text": "on"}, {"label": "B", "text": "in"}, {"label": "C", "text": "at"}, {"label": "D", "text": "for"}], "answer": "B", "note": "in search of (Prepositional phrase – Unit 3)"}, {"id": 10, "type": "mcq", "part": "I", "stem": "There are many practical ways to reduce the negative impact of single-use plastic ________ the environment.", "options": [{"label": "A", "text": "in"}, {"label": "B", "text": "of"}, {"label": "C", "text": "on"}, {"label": "D", "text": "to"}], "answer": "C", "note": "impact on (Preposition – Unit 2)"}, {"id": 11, "type": "mcq", "part": "I", "stem": "The audience can easily identify ________ the contestants because they are ordinary young people with big dreams.", "options": [{"label": "A", "text": "at"}, {"label": "B", "text": "for"}, {"label": "C", "text": "in"}, {"label": "D", "text": "with"}], "answer": "D", "note": "identify with (Phrasal verb – Unit 3)"}, {"id": 12, "type": "mcq", "part": "I", "stem": "After failing the first interview, Mai felt ________, but her friends encouraged her to try again.", "options": [{"label": "A", "text": "hopeful"}, {"label": "B", "text": "hopeless"}, {"label": "C", "text": "hope"}, {"label": "D", "text": "hopefully"}], "answer": "B", "note": "hopeless (Unit 4 vocab)"}, {"id": 13, "type": "mcq", "part": "I", "stem": "He went ________ to the community office to sign up as a flood-relief helper.", "options": [{"label": "A", "text": "volunteer"}, {"label": "B", "text": "voluntary"}, {"label": "C", "text": "voluntarily"}, {"label": "D", "text": "volunteers"}], "answer": "C", "note": "voluntarily (Adverb – Unit 4)"}, {"id": 14, "type": "mcq", "part": "I", "stem": "While we ________ dinner last night, the lights suddenly went out.", "options": [{"label": "A", "text": "had"}, {"label": "B", "text": "have"}, {"label": "C", "text": "were having"}, {"label": "D", "text": "have had"}], "answer": "C", "note": "were having (Past continuous with While)"}, {"id": 15, "type": "mcq", "part": "I", "stem": "The youth club ________ fifteen years ago and has helped hundreds of local families.", "options": [{"label": "A", "text": "set up"}, {"label": "B", "text": "was set up"}, {"label": "C", "text": "is set up"}, {"label": "D", "text": "sets up"}], "answer": "B", "note": "was set up (Past simple passive)"}, {"id": 16, "type": "mcq", "part": "I", "stem": "Many useful products ________ from recycled paper and glass every year.", "options": [{"label": "A", "text": "produce"}, {"label": "B", "text": "produced"}, {"label": "C", "text": "are produced"}, {"label": "D", "text": "are producing"}], "answer": "C", "note": "are produced (Present simple passive)"}, {"id": 17, "type": "mcq", "part": "I", "stem": "The singer has a powerful voice, ________ her live performances are always full of energy.", "options": [{"label": "A", "text": "and"}, {"label": "B", "text": "or"}, {"label": "C", "text": "but"}, {"label": "D", "text": "for"}], "answer": "A", "note": "and (Compound sentence – addition)"}, {"id": 18, "type": "mcq", "part": "I", "stem": "Jane avoids ________ scary movies at night because she cannot sleep afterwards.", "options": [{"label": "A", "text": "watch"}, {"label": "B", "text": "to watch"}, {"label": "C", "text": "watching"}, {"label": "D", "text": "watched"}], "answer": "C", "note": "avoid + V-ing (Gerund)"}, {"id": 19, "type": "mcq", "part": "I", "stem": "Our school has promised ________ more trees around the sports field this spring.", "options": [{"label": "A", "text": "plant"}, {"label": "B", "text": "to plant"}, {"label": "C", "text": "planting"}, {"label": "D", "text": "planted"}], "answer": "B", "note": "promise + to-V (To-infinitive)"}, {"id": 20, "type": "mcq", "part": "I", "stem": "\"Be careful! You ________ drop that glass vase!\"", "options": [{"label": "A", "text": "are going to"}, {"label": "B", "text": "will"}, {"label": "C", "text": "would"}, {"label": "D", "text": "shall"}], "answer": "A", "note": "are going to (Prediction with immediate evidence)"}]}, "II": {"title": "II. Reading — Gap-Filling", "instruction": "Read the following passage and choose the best answer A, B, C, or D for each numbered blank. (1.25 pts)", "passageTitle": "HOW 3D PRINTING IS CHANGING LEARNING AND DAILY LIFE", "paragraphs": ["Not long ago, 3D printers were expensive machines found only in large factories and research labs. In recent years, however, their cost has dropped significantly, making this remarkable **(21)** ________ accessible to schools and ordinary households.", "Modern 3D printers are much faster and easier to operate than early models. With user-friendly software and online guides, even students can design digital objects and bring their creative ideas **(22)** ________ life. At home, families can print replacement parts for broken appliances or custom phone cases instead of buying new ones.", "In education, 3D printing plays a valuable role in STEM learning. **(23)** ________ encourages problem-solving, geometry skills, and hands-on experimentation. Young inventors around the world have used 3D printers to build robotic parts, educational toys, and even affordable prosthetic limbs. **(24)** ________ rapid prototyping lets users test and refine designs quickly, 3D printing is inspiring a new generation of creative **(25)** ________."], "source": {"label": "Adapted from Tech Camp UK, \"10 Reasons Why You Need to Get into 3D Printing Now\"", "url": "https://www.techcamp.org.uk/blog/10-reasons-why-you-need-to-get-into-3d-printing-now"}, "questions": [{"id": 21, "type": "gapfill", "part": "II", "stem": "Blank (21)", "options": [{"label": "A", "text": "invention"}, {"label": "B", "text": "inventor"}, {"label": "C", "text": "invent"}, {"label": "D", "text": "inventive"}], "answer": "A", "note": "invention"}, {"id": 22, "type": "gapfill", "part": "II", "stem": "Blank (22)", "options": [{"label": "A", "text": "on"}, {"label": "B", "text": "to"}, {"label": "C", "text": "in"}, {"label": "D", "text": "at"}], "answer": "B", "note": "to"}, {"id": 23, "type": "gapfill", "part": "II", "stem": "Blank (23)", "options": [{"label": "A", "text": "They"}, {"label": "B", "text": "Which"}, {"label": "C", "text": "It"}, {"label": "D", "text": "Who"}], "answer": "C", "note": "It"}, {"id": 24, "type": "gapfill", "part": "II", "stem": "Blank (24)", "options": [{"label": "A", "text": "Because"}, {"label": "B", "text": "Although"}, {"label": "C", "text": "Despite"}, {"label": "D", "text": "But"}], "answer": "A", "note": "Because"}, {"id": 25, "type": "gapfill", "part": "II", "stem": "Blank (25)", "options": [{"label": "A", "text": "audiences"}, {"label": "B", "text": "engineers"}, {"label": "C", "text": "judges"}, {"label": "D", "text": "homemakers"}], "answer": "B", "note": "engineers"}]}, "III": {"title": "III. Reading — Comprehension", "instruction": "Read the following passage and choose the best answer A, B, C, or D to each question. (1.25 pts)", "passageTitle": "THE POWER OF EATING DINNER TOGETHER", "paragraphs": ["In today's busy world, sitting down for a family meal may seem old-fashioned, yet pediatricians and researchers agree that sharing regular dinners is one of the simplest ways to strengthen family life. Experts recommend turning off televisions and smartphones during meals so everyone can enjoy respectful, face-to-face conversation.", "Eating together has clear academic and language benefits. More family conversation happens at the dinner table than during almost any other daily activity. Young children expand their vocabularies naturally by listening to parents explain ideas and tell stories. Studies also show that teenagers who eat dinner with their families seven times a week are nearly 40% more likely to earn mostly A's and B's in school than teens who dine with their families two or fewer times a week.", "Regular family meals also protect both physical and emotional health. Research indicates that children who share family dinners are 12% less likely to become obese, partly because home-cooked meals tend to be healthier than fast food. In a large study of more than 26,000 Canadian teenagers aged 11 to 15, teens who ate more frequent family meals reported fewer emotional problems, higher life satisfaction, and greater trust in others.", "Importantly, parents benefit just as much as children. Mothers and fathers who regularly share meals with their families report lower stress levels and stronger self-esteem. Even involving children in simple food preparation helps **them** feel valued and deepens family bonds."], "source": {"label": "Adapted from American College of Pediatricians, \"The Benefits of the Family Table\"", "url": "https://acpeds.org/the-benefits-of-the-family-table/"}, "questions": [{"id": 26, "type": "reading", "part": "III", "stem": "What is the main idea of the passage?", "options": [{"label": "A", "text": "Why fast food restaurants are becoming more popular"}, {"label": "B", "text": "The academic, physical, and emotional benefits of regular family meals"}, {"label": "C", "text": "How teenagers can improve their smartphone habits"}, {"label": "D", "text": "Ways to cook quick meals on busy weekdays"}], "answer": "B", "note": ""}, {"id": 27, "type": "reading", "part": "III", "stem": "According to paragraph 2, how do young children benefit from dinner conversations?", "options": [{"label": "A", "text": "They learn to cook professional dishes."}, {"label": "B", "text": "They expand their vocabularies by hearing explanations and stories."}, {"label": "C", "text": "They finish their homework faster at the table."}, {"label": "D", "text": "They spend more time watching educational TV."}], "answer": "B", "note": ""}, {"id": 28, "type": "reading", "part": "III", "stem": "According to paragraph 3, what did the study of over 26,000 Canadian teenagers find?", "options": [{"label": "A", "text": "Teens who ate frequent family meals had higher life satisfaction and fewer emotional problems."}, {"label": "B", "text": "Teens preferred eating alone while using smartphones."}, {"label": "C", "text": "Only wealthy families benefited from eating together."}, {"label": "D", "text": "Family dinners had no connection to physical health."}], "answer": "A", "note": ""}, {"id": 29, "type": "reading", "part": "III", "stem": "The word **\"them\"** in the last paragraph refers to ________.", "options": [{"label": "A", "text": "parents"}, {"label": "B", "text": "meals"}, {"label": "C", "text": "children"}, {"label": "D", "text": "researchers"}], "answer": "C", "note": ""}, {"id": 30, "type": "reading", "part": "III", "stem": "Which of the following is **NOT true** according to the passage?", "options": [{"label": "A", "text": "Experts advise turning off digital devices during family meals."}, {"label": "B", "text": "Children who eat family meals are 12% less likely to become obese."}, {"label": "C", "text": "Parents who share regular family dinners report lower stress levels."}, {"label": "D", "text": "Only children—not parents—gain emotional benefits from eating together."}], "answer": "D", "note": ""}]}, "IV": {"title": "IV. Writing", "instruction": "A. Rewrite the sentences without changing their meaning (Q31–36). B. Build complete sentences from the given cues (Q37–40). (2.5 pts)", "questions": [{"id": 31, "type": "rewrite", "part": "IV", "stem": "People use recycled materials to make eco-friendly furniture.", "starter": "Recycled materials", "answer": "Recycled materials are used to make eco-friendly furniture.", "accepted": ["Recycled materials are used to make eco-friendly furniture."]}, {"id": 32, "type": "rewrite", "part": "IV", "stem": "Three hundred students participated in the charity run last Saturday.", "starter": "Three hundred students took", "answer": "Three hundred students took part in the charity run last Saturday.", "accepted": ["Three hundred students took part in the charity run last Saturday."]}, {"id": 33, "type": "rewrite", "part": "IV", "stem": "He began designing mobile apps ten years ago.", "starter": "He has", "answer": "He has designed mobile apps for ten years.", "accepted": ["He has designed mobile apps for ten years.", "He has been designing mobile apps for ten years."]}, {"id": 34, "type": "rewrite", "part": "IV", "stem": "Young people should take responsibility for helping their parents with housework.", "starter": "Young people should be", "answer": "Young people should be responsible for helping their parents with housework.", "accepted": ["Young people should be responsible for helping their parents with housework."]}, {"id": 35, "type": "rewrite", "part": "IV", "stem": "In the middle of our sleep, a loud thunderstorm woke everyone up.", "starter": "While we", "answer": "While we were sleeping, a loud thunderstorm woke everyone up.", "accepted": ["While we were sleeping, a loud thunderstorm woke everyone up."]}, {"id": 36, "type": "rewrite", "part": "IV", "stem": "These online games are very exciting, so it is hard to stop playing them. *(Use \"because\")*", "starter": "", "answer": "It is hard to stop playing these online games because they are very exciting.", "accepted": ["It is hard to stop playing these online games because they are very exciting."]}, {"id": 37, "type": "build", "part": "IV", "stem": "You / should / buy / organic food / because / it / not contain / harmful chemicals.", "starter": "", "answer": "You should buy organic food because it does not contain harmful chemicals.", "accepted": ["You should buy organic food because it does not contain harmful chemicals."]}, {"id": 38, "type": "build", "part": "IV", "stem": "In / modern world, / robots / play / important role / many aspects / our lives.", "starter": "", "answer": "In the modern world, robots play an important role in many aspects of our lives.", "accepted": ["In the modern world, robots play an important role in many aspects of our lives."]}, {"id": 39, "type": "build", "part": "IV", "stem": "Clean air / provide / us / healthy supply / oxygen / every day.", "starter": "", "answer": "Clean air provides us with a healthy supply of oxygen every day.", "accepted": ["Clean air provides us with a healthy supply of oxygen every day."]}, {"id": 40, "type": "build", "part": "IV", "stem": "Chau van singing / be / ancient form / Vietnamese performance art.", "starter": "", "answer": "Chau van singing is an ancient form of Vietnamese performance art.", "accepted": ["Chau van singing is an ancient form of Vietnamese performance art."]}]}}}, {"id": 4, "title": "Practice Test 4", "subtitle": "Units 1–5 • Reading: Youth Volunteers (UNV) & AI in Healthcare (WEF)", "units": ["Unit 4: Better Community", "Unit 5: Inventions"], "durationMinutes": 60, "parts": {"I": {"title": "I. Language — Vocabulary & Grammar", "instruction": "Choose the best answer A, B, C, or D to each of the following questions. (5.0 pts)", "questions": [{"id": 1, "type": "mcq", "part": "I", "stem": "Please do not leave ________ on the grass after your class picnic.", "options": [{"label": "A", "text": "energy"}, {"label": "B", "text": "litter"}, {"label": "C", "text": "shade"}, {"label": "D", "text": "product"}], "answer": "B", "note": "litter (Unit 2 vocab)"}, {"id": 2, "type": "mcq", "part": "I", "stem": "Bring a ________ shopping bag to the supermarket to help reduce plastic waste.", "options": [{"label": "A", "text": "disposable"}, {"label": "B", "text": "reusable"}, {"label": "C", "text": "harmful"}, {"label": "D", "text": "careless"}], "answer": "B", "note": "reusable (Unit 2 vocab)"}, {"id": 3, "type": "mcq", "part": "I", "stem": "Sometimes my younger brother helps our mother shop ________ groceries at the weekend.", "options": [{"label": "A", "text": "in"}, {"label": "B", "text": "on"}, {"label": "C", "text": "with"}, {"label": "D", "text": "for"}], "answer": "D", "note": "shop for groceries (Unit 1 vocab)"}, {"id": 4, "type": "mcq", "part": "I", "stem": "Too much carbon dioxide in the atmosphere can lead ________ rising global temperatures.", "options": [{"label": "A", "text": "to"}, {"label": "B", "text": "at"}, {"label": "C", "text": "for"}, {"label": "D", "text": "from"}], "answer": "A", "note": "lead to (Preposition – Unit 2)"}, {"id": 5, "type": "mcq", "part": "I", "stem": "If you do not have time to join our weekend clean-up, you can ________ books or warm clothes.", "options": [{"label": "A", "text": "participate"}, {"label": "B", "text": "donate"}, {"label": "C", "text": "boost"}, {"label": "D", "text": "form"}], "answer": "B", "note": "donate (Unit 4 vocab)"}, {"id": 6, "type": "mcq", "part": "I", "stem": "The manager promised he would ________ full responsibility for the technical mistake.", "options": [{"label": "A", "text": "have"}, {"label": "B", "text": "get"}, {"label": "C", "text": "take"}, {"label": "D", "text": "hold"}], "answer": "C", "note": "take responsibility (Collocation – Unit 1/4)"}, {"id": 7, "type": "mcq", "part": "I", "stem": "Used plastic bottles were being ________ into eco-friendly school backpacks.", "options": [{"label": "A", "text": "exported"}, {"label": "B", "text": "recycled"}, {"label": "C", "text": "divided"}, {"label": "D", "text": "removed"}], "answer": "B", "note": "recycled (Past continuous passive – Unit 2)"}, {"id": 8, "type": "mcq", "part": "I", "stem": "An increasing number of women are becoming the main ________ while their husbands stay home to care for the children.", "options": [{"label": "A", "text": "breadwinner"}, {"label": "B", "text": "homemaker"}, {"label": "C", "text": "participant"}, {"label": "D", "text": "investor"}], "answer": "A", "note": "breadwinner (Unit 1 vocab)"}, {"id": 9, "type": "mcq", "part": "I", "stem": "The charity concert has ________ over £150,000 to support children with disabilities.", "options": [{"label": "A", "text": "adopted"}, {"label": "B", "text": "completed"}, {"label": "C", "text": "raised"}, {"label": "D", "text": "sorted"}], "answer": "C", "note": "raised (Collocation – Unit 4)"}, {"id": 10, "type": "mcq", "part": "I", "stem": "Clean forests provide humans and wildlife ________ fresh air and natural habitats.", "options": [{"label": "A", "text": "into"}, {"label": "B", "text": "about"}, {"label": "C", "text": "by"}, {"label": "D", "text": "with"}], "answer": "D", "note": "provide sb with sth (Preposition)"}, {"id": 11, "type": "mcq", "part": "I", "stem": "Where ________ the next International Youth Music Festival ________ next summer?", "options": [{"label": "A", "text": "will – hold"}, {"label": "B", "text": "will – be held"}, {"label": "C", "text": "is – holding"}, {"label": "D", "text": "did – hold"}], "answer": "B", "note": "will – be held (Future simple passive)"}, {"id": 12, "type": "mcq", "part": "I", "stem": "I think your parents should let you ________ your own mind about your future major.", "options": [{"label": "A", "text": "make up"}, {"label": "B", "text": "to make up"}, {"label": "C", "text": "making up"}, {"label": "D", "text": "made up"}], "answer": "A", "note": "let sb + V0 (Bare infinitive)"}, {"id": 13, "type": "mcq", "part": "I", "stem": "My father made me ________ my bicycle before I could go out with my friends.", "options": [{"label": "A", "text": "to wash"}, {"label": "B", "text": "washing"}, {"label": "C", "text": "washed"}, {"label": "D", "text": "wash"}], "answer": "D", "note": "make sb + V0 (Bare infinitive)"}, {"id": 14, "type": "mcq", "part": "I", "stem": "Fred didn't have enough savings for the new laptop, so he decided ________ a part-time job.", "options": [{"label": "A", "text": "find"}, {"label": "B", "text": "finding"}, {"label": "C", "text": "to find"}, {"label": "D", "text": "found"}], "answer": "C", "note": "decide + to-V (To-infinitive)"}, {"id": 15, "type": "mcq", "part": "I", "stem": "________ volunteer work at weekends has helped Lan become much more confident.", "options": [{"label": "A", "text": "Do"}, {"label": "B", "text": "Doing"}, {"label": "C", "text": "Done"}, {"label": "D", "text": "To doing"}], "answer": "B", "note": "Doing (Gerund as subject)"}, {"id": 16, "type": "mcq", "part": "I", "stem": "\"I forgot my wallet at home!\" — \"No problem. I ________ for your bus ticket.\"", "options": [{"label": "A", "text": "will pay"}, {"label": "B", "text": "am going to pay"}, {"label": "C", "text": "paid"}, {"label": "D", "text": "pay"}], "answer": "A", "note": "will pay (On-the-spot offer)"}, {"id": 17, "type": "mcq", "part": "I", "stem": "We have already bought the ingredients because we ________ a special dinner for Mum's birthday tonight.", "options": [{"label": "A", "text": "will cook"}, {"label": "B", "text": "are going to cook"}, {"label": "C", "text": "cooked"}, {"label": "D", "text": "cook"}], "answer": "B", "note": "are going to cook (Prior plan)"}, {"id": 18, "type": "mcq", "part": "I", "stem": "While the volunteers ________ food packages, a local reporter arrived to interview them.", "options": [{"label": "A", "text": "prepare"}, {"label": "B", "text": "prepared"}, {"label": "C", "text": "were preparing"}, {"label": "D", "text": "have prepared"}], "answer": "C", "note": "were preparing (Past continuous with While)"}, {"id": 19, "type": "mcq", "part": "I", "stem": "Our school launched a recycling programme two years ago, and since then, plastic waste ________ sharply.", "options": [{"label": "A", "text": "fell"}, {"label": "B", "text": "falls"}, {"label": "C", "text": "has fallen"}, {"label": "D", "text": "was falling"}], "answer": "C", "note": "has fallen (Present perfect with since then)"}, {"id": 20, "type": "mcq", "part": "I", "stem": "You can take the eco-bus to the stadium, ________ you can cycle along the river path.", "options": [{"label": "A", "text": "or"}, {"label": "B", "text": "but"}, {"label": "C", "text": "so"}, {"label": "D", "text": "for"}], "answer": "A", "note": "or (Compound sentence – choice)"}]}, "II": {"title": "II. Reading — Gap-Filling", "instruction": "Read the following passage and choose the best answer A, B, C, or D for each numbered blank. (1.25 pts)", "passageTitle": "YOUTH VOLUNTEERS DRIVING GLOBAL CHANGE", "paragraphs": ["Nearly half of the world's population is under the age of 30, making young people one of the greatest forces for positive change on Earth. Across more than 170 countries, the United Nations Volunteers (UNV) programme mobilises skilled volunteers to advance peace and sustainable **(21)** ________.", "Young changemakers are no longer just receivers of help; **(22)** ________ are actively leading solutions in their own communities. From teaching coding classes in rural villages to inspiring green transitions and supporting children's health, youth volunteers bring fresh energy **(23)** ________ creativity to tough global challenges.", "Every year on 5 December, International Volunteer Day is **(24)** ________ to recognise the efforts of volunteers worldwide. Through both in-person missions and online volunteering, young people can share their skills across borders and contribute to **(25)** ________ a fairer, kinder world."], "source": {"label": "Adapted from United Nations Volunteers (UNV), \"About UNV & Youth Volunteers\"", "url": "https://www.unv.org/"}, "questions": [{"id": 21, "type": "gapfill", "part": "II", "stem": "Blank (21)", "options": [{"label": "A", "text": "develop"}, {"label": "B", "text": "developed"}, {"label": "C", "text": "developing"}, {"label": "D", "text": "development"}], "answer": "D", "note": "development"}, {"id": 22, "type": "gapfill", "part": "II", "stem": "Blank (22)", "options": [{"label": "A", "text": "they"}, {"label": "B", "text": "them"}, {"label": "C", "text": "their"}, {"label": "D", "text": "theirs"}], "answer": "A", "note": "they"}, {"id": 23, "type": "gapfill", "part": "II", "stem": "Blank (23)", "options": [{"label": "A", "text": "but"}, {"label": "B", "text": "or"}, {"label": "C", "text": "and"}, {"label": "D", "text": "so"}], "answer": "C", "note": "and"}, {"id": 24, "type": "gapfill", "part": "II", "stem": "Blank (24)", "options": [{"label": "A", "text": "celebrate"}, {"label": "B", "text": "celebrated"}, {"label": "C", "text": "celebrating"}, {"label": "D", "text": "celebration"}], "answer": "B", "note": "celebrated"}, {"id": 25, "type": "gapfill", "part": "II", "stem": "Blank (25)", "options": [{"label": "A", "text": "build"}, {"label": "B", "text": "built"}, {"label": "C", "text": "building"}, {"label": "D", "text": "to build"}], "answer": "C", "note": "building"}]}, "III": {"title": "III. Reading — Comprehension", "instruction": "Read the following passage and choose the best answer A, B, C, or D to each question. (1.25 pts)", "passageTitle": "HOW ARTIFICIAL INTELLIGENCE IS TRANSFORMING HEALTHCARE", "paragraphs": ["Around the world, roughly 4.5 billion people still lack access to essential healthcare services. According to the World Economic Forum, artificial intelligence (AI) has huge potential to help close this gap by making medical care faster, more accurate, and more affordable.", "AI technologies are already assisting doctors in remarkable ways. Smart imaging systems can interpret brain scans quickly and even spot more bone fractures on X-rays than human eyes alone. Other AI tools are being trained to detect early warning signs of over 1,000 diseases, giving patients a much better chance of timely treatment.", "AI is also improving emergency and everyday hospital operations. By analysing factors such as a patient's mobility, pulse, and blood oxygen levels, AI models can help medical teams assess ambulance needs more efficiently. Meanwhile, clinical chatbots and administrative AI tools reduce paperwork for doctors and nurses so **they** can spend more time caring directly for patients.", "Despite these exciting advances, experts caution that healthcare still lags behind other industries in adopting AI responsibly. Before new medical AI tools are widely deployed, they require thorough testing, strong privacy protections, and close collaboration with local communities to ensure that technology serves everyone fairly."], "source": {"label": "Adapted from World Economic Forum, \"7 ways AI is transforming healthcare\"", "url": "https://www.weforum.org/stories/health-and-healthcare-systems/ai-transforming-global-health"}, "questions": [{"id": 26, "type": "reading", "part": "III", "stem": "What is the passage mainly about?", "options": [{"label": "A", "text": "How doctors train medical students in universities"}, {"label": "B", "text": "Ways artificial intelligence is improving healthcare and the challenges ahead"}, {"label": "C", "text": "Why hospitals are replacing all nurses with chatbots"}, {"label": "D", "text": "The cost of buying X-ray machines for clinics"}], "answer": "B", "note": ""}, {"id": 27, "type": "reading", "part": "III", "stem": "According to paragraph 2, what can AI imaging systems help doctors do?", "options": [{"label": "A", "text": "Perform complex surgery without doctors"}, {"label": "B", "text": "Interpret brain scans and spot bone fractures"}, {"label": "C", "text": "Manufacture new vaccines overnight"}, {"label": "D", "text": "Replace all traditional medicines"}], "answer": "B", "note": ""}, {"id": 28, "type": "reading", "part": "III", "stem": "According to paragraph 3, how do administrative AI tools help doctors and nurses?", "options": [{"label": "A", "text": "By cutting paperwork so staff have more time for patients"}, {"label": "B", "text": "By driving ambulances automatically"}, {"label": "C", "text": "By lowering hospital electricity bills"}, {"label": "D", "text": "By designing new hospital buildings"}], "answer": "A", "note": ""}, {"id": 29, "type": "reading", "part": "III", "stem": "The word **\"they\"** in paragraph 3 refers to ________.", "options": [{"label": "A", "text": "chatbots"}, {"label": "B", "text": "AI tools"}, {"label": "C", "text": "doctors and nurses"}, {"label": "D", "text": "patients"}], "answer": "C", "note": ""}, {"id": 30, "type": "reading", "part": "III", "stem": "Which of the following is **NOT true** according to the passage?", "options": [{"label": "A", "text": "About 4.5 billion people worldwide lack access to essential healthcare."}, {"label": "B", "text": "Some AI tools are trained to detect early signs of more than 1,000 diseases."}, {"label": "C", "text": "Healthcare currently leads every other industry in adopting AI."}, {"label": "D", "text": "Medical AI systems need thorough testing before widespread use."}], "answer": "C", "note": ""}]}, "IV": {"title": "IV. Writing", "instruction": "A. Rewrite the sentences without changing their meaning (Q31–36). B. Build complete sentences from the given cues (Q37–40). (2.5 pts)", "questions": [{"id": 31, "type": "rewrite", "part": "IV", "stem": "The IT team installed a modern computer system in our library yesterday.", "starter": "A modern computer system", "answer": "A modern computer system was installed in our library by the IT team yesterday.", "accepted": ["A modern computer system was installed in our library by the IT team yesterday."]}, {"id": 32, "type": "rewrite", "part": "IV", "stem": "Jane tries not to eat fast food because she wants to stay healthy.", "starter": "Jane avoids", "answer": "Jane avoids eating fast food because she wants to stay healthy.", "accepted": ["Jane avoids eating fast food because she wants to stay healthy."]}, {"id": 33, "type": "rewrite", "part": "IV", "stem": "Karen is coming to stay next week, although I'm not sure what day she is arriving. *(Use \"but\")*", "starter": "", "answer": "Karen is coming to stay next week, but I'm not sure what day she is arriving.", "accepted": ["Karen is coming to stay next week, but I'm not sure what day she is arriving."]}, {"id": 34, "type": "rewrite", "part": "IV", "stem": "Where is the charity race taking place next month?", "starter": "Where is the charity race being", "answer": "Where is the charity race being held next month?", "accepted": ["Where is the charity race being held next month?"]}, {"id": 35, "type": "rewrite", "part": "IV", "stem": "We got caught in a thunderstorm on our way home from school yesterday.", "starter": "We got caught in a thunderstorm while we", "answer": "We got caught in a thunderstorm while we were going home from school yesterday.", "accepted": ["We got caught in a thunderstorm while we were going home from school yesterday."]}, {"id": 36, "type": "rewrite", "part": "IV", "stem": "My parents made me tidy my room before dinner.", "starter": "I was", "answer": "I was made to tidy my room before dinner by my parents.", "accepted": ["I was made to tidy my room before dinner by my parents."]}, {"id": 37, "type": "build", "part": "IV", "stem": "Our school / organise / lot / clean-up activities / protect / local environment / recently.", "starter": "", "answer": "Our school has organised a lot of clean-up activities to protect the local environment recently.", "accepted": ["Our school has organised a lot of clean-up activities to protect the local environment recently."]}, {"id": 38, "type": "build", "part": "IV", "stem": "Share / housework / help / families / work better / and / reduce / family stress.", "starter": "", "answer": "Sharing housework helps families work better and reduces family stress.", "accepted": ["Sharing housework helps families work better and reduces family stress."]}, {"id": 39, "type": "build", "part": "IV", "stem": "Listen / music / be / effective way / teenagers / relieve / stress / after school.", "starter": "", "answer": "Listening to music is an effective way for teenagers to relieve stress after school.", "accepted": ["Listening to music is an effective way for teenagers to relieve stress after school."]}, {"id": 40, "type": "build", "part": "IV", "stem": "Artificial intelligence / help / doctors / detect / early signs / many serious diseases.", "starter": "", "answer": "Artificial intelligence helps doctors detect early signs of many serious diseases.", "accepted": ["Artificial intelligence helps doctors detect early signs of many serious diseases."]}]}}}];
+    const STORAGE_KEY = 'eng10_hk1_online_tests_v1';
+
+    let state = {
+      view: 'home',
+      testId: null,
+      activePart: 'ALL',
+      answers: {},
+      submitted: false,
+      reviewFilter: 'all',
+      secondsLeft: 3600,
+      timerPaused: false,
+      timerInterval: null,
+      studentName: '',
+      studentClass: '',
+      history: {}
+    };
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.studentName = parsed.studentName || '';
+          state.studentClass = parsed.studentClass || '';
+          state.history = parsed.history || {};
+        }
+      } catch (e) {}
+    }
+
+    function savePersisted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          studentName: state.studentName,
+          studentClass: state.studentClass,
+          history: state.history
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2600);
+    }
+
+    function openModal(title, body, confirmText, onConfirm) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      const btnConfirm = document.getElementById('modal-confirm');
+      const btnCancel = document.getElementById('modal-cancel');
+      btnConfirm.textContent = confirmText;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      const close = () => { overlay.classList.add('hidden'); overlay.classList.remove('flex'); };
+      btnCancel.onclick = close;
+      btnConfirm.onclick = () => { close(); onConfirm(); };
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatInlineText(str) {
+      let s = escapeHtml(str);
+      s = s.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+      s = s.replace(/\*(.+?)\*/g, '<em class="italic">$1</em>');
+      return s;
+    }
+
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[’‘`]/g, "'")
+        .replace(/[“”]/g, '"')
+        .replace(/[.,!?;:]+$/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isQuestionCorrect(q, userVal) {
+      if (userVal === undefined || userVal === null || String(userVal).trim() === '') return false;
+      if (q.type === 'mcq' || q.type === 'gapfill' || q.type === 'reading') {
+        return String(userVal).trim().toUpperCase() === q.answer.toUpperCase();
+      }
+      const uNorm = normalizeText(userVal);
+      const acceptedList = q.accepted && q.accepted.length ? q.accepted : [q.answer];
+      for (const acc of acceptedList) {
+        const aNorm = normalizeText(acc);
+        if (uNorm === aNorm) return true;
+        if (q.starter) {
+          const sNorm = normalizeText(q.starter);
+          if (normalizeText(sNorm + ' ' + uNorm) === aNorm) return true;
+        }
+      }
+      return false;
+    }
+
+    function getCurrentTest() { return TESTS.find(t => t.id === state.testId); }
+
+    function getAllQuestions(test) {
+      return [...test.parts.I.questions, ...test.parts.II.questions, ...test.parts.III.questions, ...test.parts.IV.questions];
+    }
+
+    function renderHome() {
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('exam-view').classList.add('hidden');
+      document.getElementById('student-name').value = state.studentName;
+      document.getElementById('student-class').value = state.studentClass;
+      document.getElementById('home-completed-count').textContent = `${Object.keys(state.history).length} / ${TESTS.length}`;
+
+      const container = document.getElementById('test-cards');
+      container.innerHTML = TESTS.map(t => {
+        const rec = state.history[t.id];
+        const badgeHtml = rec
+          ? `<span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">Best: ${rec.bestScore.toFixed(2)} / 10</span>`
+          : `<span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Not attempted</span>`;
+        return `
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-teal-300 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Test 0${t.id}</span>
+                ${badgeHtml}
+              </div>
+              <h3 class="mt-2 text-xl font-extrabold text-slate-900">${escapeHtml(t.title)}</h3>
+              <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">${escapeHtml(t.subtitle)}</p>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${t.units.map(u => `<span class="rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800">${escapeHtml(u)}</span>`).join('')}
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs text-slate-500 font-medium">40 questions • 60 mins</span>
+              <button type="button" data-start-test="${t.id}" class="rounded-xl bg-teal-800 px-4 py-2 text-sm font-bold text-white hover:bg-teal-900 transition">
+                ${rec ? 'Retake Test →' : 'Start Test →'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-start-test]').forEach(btn => {
+        btn.addEventListener('click', () => startTest(Number(btn.dataset.startTest)));
+      });
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(state.secondsLeft / 60);
+      const s = state.secondsLeft % 60;
+      document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const box = document.getElementById('timer-box');
+      if (state.secondsLeft <= 300 && !state.submitted) {
+        box.classList.remove('bg-slate-100', 'text-slate-800');
+        box.classList.add('bg-red-100', 'text-red-700');
+      } else {
+        box.classList.remove('bg-red-100', 'text-red-700');
+        box.classList.add('bg-slate-100', 'text-slate-800');
+      }
+      document.getElementById('btn-toggle-timer').textContent = state.timerPaused ? 'Resume' : 'Pause';
+    }
+
+    function startTimer() {
+      stopTimer();
+      updateTimerUI();
+      state.timerInterval = setInterval(() => {
+        if (state.timerPaused || state.submitted) return;
+        state.secondsLeft--;
+        updateTimerUI();
+        if (state.secondsLeft <= 0) {
+          stopTimer();
+          showToast("Time's up! Submitting your test automatically.");
+          finalizeSubmission();
+        }
+      }, 1000);
+    }
+
+    function startTest(testId) {
+      state.view = 'exam';
+      state.testId = testId;
+      state.activePart = 'ALL';
+      state.answers = {};
+      state.submitted = false;
+      state.reviewFilter = 'all';
+      state.secondsLeft = 3600;
+      state.timerPaused = false;
+
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('exam-view').classList.remove('hidden');
+      document.getElementById('result-banner').classList.add('hidden');
+      document.getElementById('btn-submit-exam').classList.remove('hidden');
+      document.getElementById('btn-retake-exam').classList.add('hidden');
+      document.getElementById('btn-toggle-timer').classList.remove('hidden');
+
+      const t = getCurrentTest();
+      document.getElementById('exam-title').textContent = t.title;
+      const tag = [state.studentName, state.studentClass].filter(Boolean).join(' • ');
+      document.getElementById('exam-student-tag').textContent = tag || 'English 10 • 1st End-of-Term';
+
+      renderPartTabs();
+      renderExamQuestions();
+      updateProgressAndPalette();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderPartTabs() {
+      const tabs = [
+        { key: 'ALL', label: 'All Parts' },
+        { key: 'I', label: 'I. Language (1–20)' },
+        { key: 'II', label: 'II. Gap-Fill (21–25)' },
+        { key: 'III', label: 'III. Reading (26–30)' },
+        { key: 'IV', label: 'IV. Writing (31–40)' }
+      ];
+      const container = document.getElementById('part-tabs');
+      container.innerHTML = tabs.map(tb => {
+        const cls = state.activePart === tb.key ? 'bg-teal-800 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+        return `<button type="button" data-part-tab="${tb.key}" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${cls}">${tb.label}</button>`;
+      }).join('');
+      container.querySelectorAll('[data-part-tab]').forEach(btn => {
+        btn.addEventListener('click', () => { state.activePart = btn.dataset.partTab; renderPartTabs(); renderExamQuestions(); });
+      });
+    }
+
+    function renderPassageWithBlanks(paragraphs, test) {
+      return paragraphs.map(p => {
+        let html = formatInlineText(p);
+        html = html.replace(/<strong[^>]*>\((\d+)\)<\/strong>\s*_+/g, (_, numStr) => {
+          const qn = Number(numStr);
+          const q = test.parts.II.questions.find(x => x.id === qn);
+          const sel = state.answers[qn];
+          let chosenWord = '______';
+          if (sel && q) {
+            const optObj = q.options.find(o => o.label === sel);
+            if (optObj) chosenWord = optObj.text;
+          }
+          let pillCls = 'blank-pill';
+          if (state.submitted && q) pillCls += isQuestionCorrect(q, sel) ? ' correct' : ' wrong';
+          else if (sel) pillCls += ' filled';
+          return `<span class="${pillCls}" data-jump-q="${qn}">(${qn}) ${escapeHtml(chosenWord)}</span>`;
+        });
+        return `<p class="text-[15px] leading-7 text-slate-700">${html}</p>`;
+      }).join('');
+    }
+
+    function renderMcqCard(q) {
+      const sel = state.answers[q.id];
+      const correct = state.submitted ? isQuestionCorrect(q, sel) : null;
+      if (state.submitted && state.reviewFilter === 'wrong' && correct) return '';
+
+      const borderCls = !state.submitted ? 'border-slate-200' : (correct ? 'border-emerald-300 bg-emerald-50/30' : 'border-red-300 bg-red-50/30');
+      const optsHtml = q.options.map(opt => {
+        const isSelected = sel === opt.label;
+        let optCls = 'border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 text-slate-800';
+        if (state.submitted) {
+          if (opt.label === q.answer) optCls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+          else if (isSelected && opt.label !== q.answer) optCls = 'border-red-400 bg-red-50 text-red-800 line-through';
+          else optCls = 'border-slate-200 bg-white/70 text-slate-500';
+        } else if (isSelected) {
+          optCls = 'border-teal-600 bg-teal-50 text-teal-900 font-semibold ring-1 ring-teal-600';
+        }
+        return `
+          <button type="button" ${state.submitted ? 'disabled' : ''} data-q="${q.id}" data-opt="${opt.label}"
+            class="text-left rounded-xl border px-3.5 py-2.5 text-sm transition flex items-start gap-2.5 ${optCls}">
+            <span class="inline-flex items-center justify-center w-6 h-6 shrink-0 rounded-lg text-xs font-bold ${isSelected && !state.submitted ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}">${opt.label}</span>
+            <span class="pt-0.5">${formatInlineText(opt.text)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const feedbackHtml = state.submitted
+        ? `<div class="mt-3 rounded-xl px-3.5 py-2 text-xs font-medium ${correct ? 'bg-emerald-100/70 text-emerald-900' : 'bg-red-100/70 text-red-900'}"><strong>${correct ? '✓ Correct' : '✗ Incorrect'}</strong> — Correct answer: <strong>${q.answer}</strong>${q.note ? ` (${escapeHtml(q.note)})` : ''}</div>`
+        : '';
+
+      return `
+        <div id="q-card-${q.id}" class="rounded-2xl border p-4 sm:p-5 bg-white transition ${borderCls}">
+          <div class="flex items-start gap-2.5">
+            <span class="inline-flex items-center justify-center min-w-[28px] h-7 rounded-lg bg-slate-100 text-xs font-extrabold text-teal-900">${q.id}</span>
+            <p class="text-[15px] font-medium text-slate-800 leading-relaxed pt-0.5">${formatInlineText(q.stem)}</p>
+          </div>
+          <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optsHtml}</div>
+          ${feedbackHtml}
+        </div>
+      `;
+    }
+
+    function renderTextCard(q) {
+      const val = state.answers[q.id] || '';
+      const correct = state.submitted ? isQuestionCorrect(q, val) : null;
+      if (state.submitted && state.reviewFilter === 'wrong' && correct) return '';
+
+      const borderCls = !state.submitted ? 'border-slate-200' : (correct ? 'border-emerald-300 bg-emerald-50/30' : 'border-red-300 bg-red-50/30');
+      const starterHtml = q.starter ? `<div class="mt-2 text-sm font-semibold text-teal-800">→ ${escapeHtml(q.starter)} ...</div>` : '';
+      const placeholder = q.starter ? `Complete the sentence starting with "${q.starter}"...` : 'Write the complete sentence...';
+      const feedbackHtml = state.submitted
+        ? `<div class="mt-3 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${correct ? 'bg-emerald-100/70 text-emerald-900' : 'bg-red-100/70 text-red-900'}"><strong>${correct ? '✓ Correct' : '✗ Review Suggested Answer'}</strong><br/><span class="font-semibold">Model answer:</span> ${escapeHtml(q.answer)}</div>`
+        : '';
+
+      return `
+        <div id="q-card-${q.id}" class="rounded-2xl border p-4 sm:p-5 bg-white transition ${borderCls}">
+          <div class="flex items-start gap-2.5">
+            <span class="inline-flex items-center justify-center min-w-[28px] h-7 rounded-lg bg-slate-100 text-xs font-extrabold text-teal-900">${q.id}</span>
+            <div class="flex-1">
+              <p class="text-[15px] font-medium text-slate-800 leading-relaxed pt-0.5">${formatInlineText(q.stem)}</p>
+              ${starterHtml}
+              <input type="text" data-text-q="${q.id}" value="${escapeHtml(val)}" placeholder="${escapeHtml(placeholder)}" ${state.submitted ? 'disabled' : ''}
+                class="mt-3 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100 disabled:opacity-80" />
+            </div>
+          </div>
+          ${feedbackHtml}
+        </div>
+      `;
+    }
+
+    function renderExamQuestions() {
+      const test = getCurrentTest();
+      const container = document.getElementById('questions-container');
+      const keys = state.activePart === 'ALL' ? ['I', 'II', 'III', 'IV'] : [state.activePart];
+
+      let html = '';
+      for (const pk of keys) {
+        const part = test.parts[pk];
+        let bodyHtml = '';
+
+        if (pk === 'II' || pk === 'III') {
+          const passageHtml = pk === 'II'
+            ? renderPassageWithBlanks(part.paragraphs, test)
+            : part.paragraphs.map(p => `<p class="text-[15px] leading-7 text-slate-700">${formatInlineText(p)}</p>`).join('');
+          const sourceHtml = part.source && part.source.label
+            ? `<div class="mt-4 pt-3 border-t border-slate-100 text-xs italic text-slate-500">${escapeHtml(part.source.label)}${part.source.url ? ` — <a href="${escapeHtml(part.source.url)}" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline hover:text-teal-900">${escapeHtml(part.source.url)}</a>` : ''}</div>`
+            : '';
+          bodyHtml += `
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
+              <h4 class="text-base font-extrabold text-teal-900 uppercase tracking-wide">${escapeHtml(part.passageTitle)}</h4>
+              ${passageHtml}
+              ${sourceHtml}
+            </div>
+          `;
+        }
+
+        const qHtml = part.questions.map(q => (q.type === 'rewrite' || q.type === 'build') ? renderTextCard(q) : renderMcqCard(q)).filter(Boolean).join('');
+        if (state.submitted && state.reviewFilter === 'wrong' && !qHtml) continue;
+
+        html += `
+          <section class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h3 class="text-lg font-extrabold text-teal-900">${escapeHtml(part.title)}</h3>
+              <p class="mt-1 text-xs sm:text-sm text-slate-500">${escapeHtml(part.instruction)}</p>
+            </div>
+            ${bodyHtml}
+            <div class="space-y-3.5">${qHtml}</div>
+          </section>
+        `;
+      }
+
+      if (!html && state.submitted && state.reviewFilter === 'wrong') {
+        html = `<div class="rounded-3xl bg-emerald-50 border border-emerald-200 p-8 text-center text-emerald-900 font-bold">Perfect score! You have no incorrect answers to review.</div>`;
+      }
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.submitted) return;
+          state.answers[Number(btn.dataset.q)] = btn.dataset.opt;
+          renderExamQuestions();
+          updateProgressAndPalette();
+        });
+      });
+      container.querySelectorAll('[data-text-q]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          if (state.submitted) return;
+          state.answers[Number(inp.dataset.textQ)] = inp.value;
+          updateProgressAndPalette();
+        });
+      });
+      container.querySelectorAll('[data-jump-q]').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const card = document.getElementById(`q-card-${pill.dataset.jumpQ}`);
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
+
+    function updateProgressAndPalette() {
+      const test = getCurrentTest();
+      if (!test) return;
+      const allQs = getAllQuestions(test);
+      const answeredCount = allQs.filter(q => state.answers[q.id] && String(state.answers[q.id]).trim() !== '').length;
+
+      document.getElementById('progress-text').textContent = `${answeredCount} / ${allQs.length}`;
+      document.getElementById('palette-count').textContent = `${answeredCount}/${allQs.length}`;
+      document.getElementById('progress-bar').style.width = `${Math.round((answeredCount / allQs.length) * 100)}%`;
+
+      const grid = document.getElementById('palette-grid');
+      grid.innerHTML = allQs.map(q => {
+        const hasAns = state.answers[q.id] && String(state.answers[q.id]).trim() !== '';
+        let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+        if (state.submitted) cls = isQuestionCorrect(q, state.answers[q.id]) ? 'bg-emerald-600 text-white' : 'bg-red-500 text-white';
+        else if (hasAns) cls = 'bg-teal-600 text-white';
+        return `<button type="button" data-pal-q="${q.id}" data-pal-part="${q.part}" class="h-8 rounded-lg text-xs font-bold transition ${cls}">${q.id}</button>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-pal-q]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const partKey = btn.dataset.palPart;
+          if (state.activePart !== 'ALL' && state.activePart !== partKey) {
+            state.activePart = partKey;
+            renderPartTabs();
+            renderExamQuestions();
+          }
+          const card = document.getElementById(`q-card-${btn.dataset.palQ}`);
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
+
+    function finalizeSubmission() {
+      stopTimer();
+      state.submitted = true;
+      state.activePart = 'ALL';
+      state.reviewFilter = 'all';
+
+      const test = getCurrentTest();
+      const allQs = getAllQuestions(test);
+      let correctCount = 0;
+      const partStats = {};
+      for (const pk of ['I', 'II', 'III', 'IV']) {
+        const qs = test.parts[pk].questions;
+        const c = qs.filter(q => isQuestionCorrect(q, state.answers[q.id])).length;
+        partStats[pk] = { correct: c, total: qs.length };
+        correctCount += c;
+      }
+
+      const score10 = (correctCount / allQs.length) * 10;
+      const prev = state.history[test.id];
+      state.history[test.id] = {
+        bestScore: prev ? Math.max(prev.bestScore, score10) : score10,
+        lastScore: score10,
+        attempts: (prev ? prev.attempts : 0) + 1
+      };
+      savePersisted();
+
+      document.getElementById('btn-submit-exam').classList.add('hidden');
+      document.getElementById('btn-retake-exam').classList.remove('hidden');
+      document.getElementById('btn-toggle-timer').classList.add('hidden');
+      document.getElementById('result-banner').classList.remove('hidden');
+
+      document.getElementById('score-value').textContent = score10.toFixed(2);
+      const badge = document.getElementById('result-badge');
+      if (score10 >= 8.5) { badge.textContent = 'Excellent'; badge.className = 'rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-bold'; }
+      else if (score10 >= 7.0) { badge.textContent = 'Good'; badge.className = 'rounded-full bg-teal-100 text-teal-800 px-2.5 py-0.5 text-xs font-bold'; }
+      else if (score10 >= 5.0) { badge.textContent = 'Pass'; badge.className = 'rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-bold'; }
+      else { badge.textContent = 'Needs Practice'; badge.className = 'rounded-full bg-red-100 text-red-800 px-2.5 py-0.5 text-xs font-bold'; }
+
+      const timeUsedSec = 3600 - state.secondsLeft;
+      const who = [state.studentName, state.studentClass].filter(Boolean).join(' – ');
+      document.getElementById('result-meta').textContent = `${who ? who + ' • ' : ''}Correct: ${correctCount}/${allQs.length} • Time used: ${Math.floor(timeUsedSec / 60)}m ${timeUsedSec % 60}s`;
+
+      document.getElementById('part-breakdown').innerHTML = ['I', 'II', 'III', 'IV'].map(pk => {
+        const st = partStats[pk];
+        const pct = Math.round((st.correct / st.total) * 100);
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700"><span>Part ${pk}</span><span>${st.correct}/${st.total}</span></div>
+            <div class="mt-2 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden"><div class="h-1.5 rounded-full ${pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500'}" style="width: ${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      renderPartTabs();
+      renderExamQuestions();
+      updateProgressAndPalette();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyResultSummary() {
+      const test = getCurrentTest();
+      const allQs = getAllQuestions(test);
+      const correctCount = allQs.filter(q => isQuestionCorrect(q, state.answers[q.id])).length;
+      const text = [
+        `English 10 – ${test.title} Result`,
+        `Student: ${state.studentName || 'N/A'} | Class: ${state.studentClass || 'N/A'}`,
+        `Score: ${((correctCount / allQs.length) * 10).toFixed(2)} / 10.0 (${correctCount}/${allQs.length} correct)`
+      ].join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Result copied to clipboard!')).catch(() => fallbackCopy(text));
+      } else { fallbackCopy(text); }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Result copied to clipboard!'); } catch (e) { showToast('Could not copy automatically.'); }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('student-name').addEventListener('input', e => { state.studentName = e.target.value; savePersisted(); });
+    document.getElementById('student-class').addEventListener('input', e => { state.studentClass = e.target.value; savePersisted(); });
+    document.getElementById('btn-back-home').addEventListener('click', () => {
+      if (!state.submitted && Object.keys(state.answers).length > 0) {
+        openModal('Leave current test?', 'Your current answers in this session will be cleared if you return to the test list.', 'Leave Test', () => { stopTimer(); state.view = 'home'; renderHome(); });
+      } else { stopTimer(); state.view = 'home'; renderHome(); }
+    });
+    document.getElementById('btn-toggle-timer').addEventListener('click', () => {
+      state.timerPaused = !state.timerPaused;
+      updateTimerUI();
+      showToast(state.timerPaused ? 'Timer paused.' : 'Timer resumed.');
+    });
+    document.getElementById('btn-toggle-palette').addEventListener('click', () => { document.getElementById('palette-sidebar').classList.toggle('hidden'); });
+    document.getElementById('btn-submit-exam').addEventListener('click', () => {
+      const test = getCurrentTest();
+      const allQs = getAllQuestions(test);
+      const unanswered = allQs.length - allQs.filter(q => state.answers[q.id] && String(state.answers[q.id]).trim() !== '').length;
+      const msg = unanswered > 0 ? `You have ${unanswered} unanswered question(s). Are you sure you want to submit now?` : 'You have answered all 40 questions. Ready to submit and view your score?';
+      openModal('Submit Practice Test?', msg, 'Submit Now', finalizeSubmission);
+    });
+    document.getElementById('btn-retake-exam').addEventListener('click', () => {
+      openModal('Retake this test?', 'Your current review will be cleared and the 60-minute timer will restart.', 'Start Again', () => startTest(state.testId));
+    });
+    document.getElementById('btn-filter-all').addEventListener('click', () => {
+      state.reviewFilter = 'all';
+      document.getElementById('btn-filter-all').className = 'rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white';
+      document.getElementById('btn-filter-wrong').className = 'rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50';
+      renderExamQuestions();
+    });
+    document.getElementById('btn-filter-wrong').addEventListener('click', () => {
+      state.reviewFilter = 'wrong';
+      document.getElementById('btn-filter-wrong').className = 'rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold text-white';
+      document.getElementById('btn-filter-all').className = 'rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50';
+      renderExamQuestions();
+    });
+    document.getElementById('btn-copy-report').addEventListener('click', copyResultSummary);
+
+    loadSaved();
+    renderHome();
+  </script>
+</body>
+</html>
